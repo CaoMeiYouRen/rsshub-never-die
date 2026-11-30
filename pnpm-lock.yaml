@@ -72,8 +72,8 @@ importers:
         specifier: ^26.6.6
         version: 26.6.6
       '@vercel/nft':
-        specifier: ^1.10.2
-        version: 1.11.4(rollup@4.68.4)
+        specifier: ^1.11.16
+        version: 1.11.16(rollup@4.68.4)
       commitizen:
         specifier: ^4.3.1
         version: 4.3.2(@types/node@26.6.6)(typescript@6.0.3)
@@ -1552,6 +1552,9 @@ packages:
   '@types/estree@1.0.10':
     resolution: {integrity: sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g==}
 
+  '@types/estree@1.0.11':
+    resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
+
   '@types/fs-extra@11.0.4':
     resolution: {integrity: sha512-yTbItCNreRooED33qjunPthRcSjERP1r4MqCZc7wv0u2sUkzTFp45tgUfS5+r7FrZPdmCCNflLhVSP/o+SemsQ==}
 
@@ -1773,8 +1776,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@vercel/nft@1.11.4':
-    resolution: {integrity: sha512-Bx8P9IBDnLxUEOILkHoolUD2wXFqblCMjY02S85LD0f2I1iQpQ7F9Kufzu2PCWm+J13m1Cex+g5Yx5lrGbCEdg==}
+  '@vercel/nft@1.11.16':
+    resolution: {integrity: sha512-xbFSa9AD75QuT8XSWDR/3M3CWk5XFw3gXiDp4bJXy0EEAc7fa8G6NGgXX/FHuX90R8s2JkQrlTYH/FZ+kmqXHg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -4415,8 +4418,8 @@ packages:
   tar-stream@3.1.7:
     resolution: {integrity: sha512-qJj60CXt7IU1Ffyc3NJMjh6EkuCFej46zUqJ4J7pqYlThyd9bO0XBTmcOIhSzZJVWfsLks0+nle/j538YAW9RQ==}
 
-  tar@7.5.23:
-    resolution: {integrity: sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   temp-dir@3.0.0:
@@ -5445,7 +5448,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 7.5.23
+      tar: 7.5.24
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -5792,7 +5795,7 @@ snapshots:
 
   '@rollup/pluginutils@5.5.1(rollup@4.68.4)':
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       estree-walker: 2.0.2
       picomatch: 4.0.7
     optionalDependencies:
@@ -6028,6 +6031,8 @@ snapshots:
   '@types/esrecurse@4.3.1': {}
 
   '@types/estree@1.0.10': {}
+
+  '@types/estree@1.0.11': {}
 
   '@types/fs-extra@11.0.4':
     dependencies:
@@ -6288,7 +6293,7 @@ snapshots:
     dependencies:
       '@vercel/build-utils': 15.4.0
       smol-toml: 1.9.1
-      tar: 7.5.23
+      tar: 7.5.24
 
   '@vercel/detect-agent@1.2.5': {}
 
@@ -6350,7 +6355,7 @@ snapshots:
       path-to-regexp: 8.4.2
       semver: 7.5.4
       stat-mode: 0.3.0
-      tar: 7.5.23
+      tar: 7.5.24
       tinyexec: 0.3.2
       tree-kill: 1.2.2
       uid-promise: 1.0.0
@@ -6466,7 +6471,7 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/nft@1.11.4(rollup@4.68.4)':
+  '@vercel/nft@1.11.16(rollup@4.68.4)':
     dependencies:
       '@mapbox/node-pre-gyp': 2.0.3
       '@rollup/pluginutils': 5.5.1(rollup@4.68.4)
@@ -7446,7 +7451,7 @@ snapshots:
   eslint-scope@9.1.2:
     dependencies:
       '@types/esrecurse': 4.3.1
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       esrecurse: 4.3.0
       estraverse: 5.3.0
 
@@ -9399,7 +9404,7 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
-  tar@7.5.23:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
