@@ -4,11 +4,28 @@ import { StatusCode } from 'hono/utils/http-status'
 import { HTTPException } from 'hono/http-exception'
 import { Bindings } from '../types'
 import { constantTimeEqual, createAuthCode, NodeConfig, parseNodeUrls, weightedRandomPick } from '@/utils/helper'
-import { DEFAULT_MAX_RESPONSE_SIZE, proxyFetch, ProxyFetchOptions } from '@/utils/proxy-fetch'
+import { DEFAULT_MAX_RESPONSE_SIZE, proxyFetch, ProxyFetchOptions, ProxyFetchResult } from '@/utils/proxy-fetch'
 import logger from '@/middlewares/logger'
 
 // 官方实例，默认加入节点池
 const DEFAULT_NODE: NodeConfig = { url: 'https://rsshub.app', weight: 1 }
+
+// 浏览器可执行/可渲染的文档类型，透传到代理域后会造成 XSS，非首页一律拒绝
+const BLOCKED_MEDIA_TYPES = new Set([
+    'text/html',
+    'application/xhtml+xml',
+    'image/svg+xml',
+])
+
+// 透传内容的 CSP：禁止脚本执行，保留样式、图片等静态资源
+const PROXY_CONTENT_SECURITY_POLICY = 'script-src \'none\'; object-src \'none\'; base-uri \'none\'; frame-ancestors \'none\''
+
+/**
+ * 取出 Content-Type 的媒体类型部分并归一化
+ */
+function getMediaType(contentType: string) {
+    return (contentType.split(';')[0] ?? '').trim().toLowerCase()
+}
 
 const app = new Hono<{ Bindings: Bindings }>()
 
@@ -57,8 +74,16 @@ app.get('*', async (c) => {
         }
     }
 
-    // 非首页返回 HTML 时视为节点失败，避免代理成为第三方页面的容器
-    const isFailedResponse = (contentType: string) => path !== '/' && contentType.includes('text/html')
+    // 非首页返回可执行文档类型时视为节点失败，避免代理成为第三方页面的容器
+    const isFailedResponse = (contentType: string) => path !== '/' && BLOCKED_MEDIA_TYPES.has(getMediaType(contentType))
+
+    // 统一回填上游响应，并附加 CSP 兜底，防止首页 HTML 或遗漏的可执行类型执行脚本
+    const respondWithUpstream = (res: ProxyFetchResult) => {
+        c.header('Content-Type', res.contentType)
+        c.header('Content-Security-Policy', PROXY_CONTENT_SECURITY_POLICY)
+        c.status(res.status as StatusCode)
+        return c.body(res.body)
+    }
 
     // 节点池：按权重抽样，且总数不超过 MAX_NODE_NUM
     const poolNodes = weightedRandomPick(allNodes, Math.min(allNodes.length, MAX_NODE_NUM))
@@ -77,9 +102,7 @@ app.get('*', async (c) => {
         if (isFailedResponse(res.contentType)) {
             throw new HTTPException(500, { message: 'RSSHub node is failed' })
         }
-        c.header('Content-Type', res.contentType)
-        c.status(res.status as StatusCode)
-        return c.body(res.body)
+        return respondWithUpstream(res)
     }
     if (MODE === 'failover') {
         // 自动容灾：按权重随机顺序依次尝试节点（不放回）
@@ -95,9 +118,7 @@ app.get('*', async (c) => {
                 if (isFailedResponse(res.contentType)) {
                     throw new HTTPException(500, { message: 'RSSHub node is failed' })
                 }
-                c.header('Content-Type', res.contentType)
-                c.status(res.status as StatusCode)
-                return c.body(res.body)
+                return respondWithUpstream(res)
             } catch (error) {
                 logger.error(error)
                 // 忽略错误，继续请求下一个节点
@@ -124,9 +145,7 @@ app.get('*', async (c) => {
             }
             return resp
         }))
-        c.header('Content-Type', res.contentType)
-        c.status(res.status as StatusCode)
-        return c.body(res.body)
+        return respondWithUpstream(res)
     }
     // 未指定模式
     throw new HTTPException(500, { message: 'Invalid mode' })
