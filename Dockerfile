@@ -49,7 +49,10 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
-COPY --from=docker-minifier /app /app
+COPY --from=docker-minifier --chown=node:node /app /app
+
+# 以非 root 用户运行，降低容器被突破后的影响面
+USER node
 
 EXPOSE 3000
 
