@@ -1,5 +1,15 @@
 # rsshub-never-die
 
+## [1.5.2](https://github.com/CaoMeiYouRen/rsshub-never-die/compare/v1.5.1...v1.5.2) (2026-12-02)
+
+
+### 🐛 Bug 修复
+
+* **app:** 降低请求体上限并禁用鉴权响应缓存 ([28e84aa](https://github.com/CaoMeiYouRen/rsshub-never-die/commit/28e84aa))
+* **error:** 生产环境隐藏内部错误详情 ([5679bc7](https://github.com/CaoMeiYouRen/rsshub-never-die/commit/5679bc7))
+* **log:** 避免访问码写入日志并防止日志注入 ([684b161](https://github.com/CaoMeiYouRen/rsshub-never-die/commit/684b161))
+* **proxy:** 拦截可执行文档类型并附加 CSP ([57d4d4b](https://github.com/CaoMeiYouRen/rsshub-never-die/commit/57d4d4b))
+
 ## [1.5.1](https://github.com/CaoMeiYouRen/rsshub-never-die/compare/v1.5.0...v1.5.1) (2026-10-23)
 
 
