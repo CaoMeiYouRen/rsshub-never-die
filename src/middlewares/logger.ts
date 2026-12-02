@@ -1,8 +1,8 @@
 import path from 'path'
 // import * as winston from 'winston'
 // import DailyRotateFile from 'winston-daily-rotate-file'
+import type { MiddlewareHandler } from 'hono'
 import { getRuntimeKey } from 'hono/adapter'
-import { logger as honoLogger } from 'hono/logger'
 import { LOG_LEVEL, LOGFILES } from '@/env'
 
 async function createLogger() {
@@ -78,6 +78,24 @@ async function createLogger() {
 }
 
 const logger = await createLogger()
-const loggerMiddleware = honoLogger(logger.info)
-export { loggerMiddleware }
+
+/**
+ * 去除日志中的换行，避免请求路径伪造日志行
+ */
+export function sanitizeLogLine(value: string) {
+    return value.replace(/[\r\n\u2028\u2029]+/g, ' ')
+}
+
+/**
+ * 只记录路径，不记录查询串，避免 authKey / authCode 落到日志
+ */
+export const loggerMiddleware: MiddlewareHandler = async (c, next) => {
+    const method = c.req.method
+    const requestPath = sanitizeLogLine(c.req.path)
+    logger.info(`<-- ${method} ${requestPath}`)
+    const start = Date.now()
+    await next()
+    logger.info(`--> ${method} ${requestPath} ${c.res.status} ${Date.now() - start}ms`)
+}
+
 export default logger
