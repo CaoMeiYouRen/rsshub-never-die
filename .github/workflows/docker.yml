@@ -91,7 +91,8 @@ jobs:
           # 禁止生成 SBOM / provenance 文件
           provenance: false
       - name: Docker Hub README & description sync
-        uses: meeDamian/sync-readme@v1.0.6
+        # 该 Action 会接收 Registry 凭据，固定到 commit SHA（v1.0.6）避免可变 tag 被替换
+        uses: meeDamian/sync-readme@82715041300710d9be7c726c9d6c683b70451087
         with:
           user: ${{ secrets.DOCKER_USERNAME }}
           pass: ${{ secrets.DOCKER_PASSWORD }}
