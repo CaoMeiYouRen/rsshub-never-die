@@ -1,5 +1,9 @@
 node_modules
 npm-debug.log
+.env
+.env.*
+temp
+dependfix-reports
 Dockerfile*
 docker-compose*
 .dockerignore

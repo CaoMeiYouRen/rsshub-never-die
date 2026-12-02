@@ -60,8 +60,9 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 # 超时时间(ms)
 TIMEOUT = 60000
-# 最大请求体大小(字节)，默认 100MB
-MAX_BODY_SIZE = 104857600
+# 最大请求体大小(字节)，默认 64KB
+# 服务只代理 GET 请求，无需放宽该值
+MAX_BODY_SIZE = 65536
 # 响应体大小上限(字节)，默认 10MB
 MAX_RESPONSE_SIZE = 10485760
 # 允许跨 host 重定向的目标，英文逗号分隔，默认只允许跳转到同源地址
@@ -80,12 +81,15 @@ RSSHUB_NODE_URLS = 'https://rsshub.rssforever.com, https://hub.slarker.me, https
 MAX_NODE_NUM=6
 # 访问码，注意和 RSSHub 的 ACCESS_KEY 不是同一个。
 # 留空则不做限制
-# 公网部署建议设置，否则任何人都可以借用本服务访问节点池
+# 公网部署必须设置，否则任何人都可以借用本服务访问节点池
 # 启用后，请在 url 中提供 authKey 参数，或提供 authCode 参数。
 # authCode 的计算方式为 HMAC-SHA256(path, AUTH_KEY) 的十六进制字符串。
+# authCode 不会过期，泄露后请及时更换 AUTH_KEY。
+# 访问码会出现在请求 URL 中，请使用足够随机的值；服务日志不会记录查询串，
+# 但反向代理、浏览器历史与 CDN 仍可能记录完整 URL。
 AUTH_KEY=''
 # 运行模式，有三种模式，负载均衡、自动容灾、快速响应模式
-# 三种模式在非首页收到 HTML 响应时都会视为节点失败，不会透传给客户端。
+# 三种模式在非首页收到 HTML/XHTML/SVG 等可执行文档类型时都会视为节点失败，不会透传给客户端。
 # 默认为负载均衡模式
 # 可选值：loadbalance, failover, quickresponse
 MODE = 'loadbalance'
@@ -156,6 +160,8 @@ docker-compose up -d
 # 下载源码
 git clone https://github.com/CaoMeiYouRen/rsshub-never-die.git  --depth=1
 cd rsshub-never-die
+# 复制本地配置（不要直接提交 .env）
+cp .env.example .env
 # 安装依赖
 pnpm i --frozen-lockfile
 # 构建项目
@@ -166,7 +172,15 @@ pnpm start
 
 在浏览器中打开 `http://{Server IP}:3000` 即可查看结果。
 
-> 在 `.env` 文件中修改 `RSSHUB_NODE_URLS` 字段即可修改 RSSHub 实例地址。
+> 修改本地 `.env`（由 `.env.example` 复制而来）中的 `RSSHUB_NODE_URLS` 字段即可修改 RSSHub 实例地址。`.env` 已加入 `.gitignore`，请勿提交。
+
+### 安全部署建议
+
+- 公网部署**必须**设置 `AUTH_KEY`，否则任何人都可以借用本服务访问节点池。
+- 建议在反向代理或 WAF 层增加速率限制，避免代理被用于放大流量。
+- 非首页的 HTML/XHTML/SVG 等可执行文档类型会被拒绝，透传内容还会附加禁止脚本执行的 CSP。
+- `ALLOW_REDIRECT_HOSTS` 只填写自有域名；`ALLOW_PRIVATE_REDIRECTS` 仅在确有内网节点时开启。
+- Docker 镜像默认以非 root 用户运行，构建时不要把 `.env` 带入镜像。
 
 ## 👨‍💻 使用
 
@@ -199,8 +213,9 @@ LOGFILES=false
 # 日志级别
 # LOG_LEVEL=http
 
-# 最大请求体大小(字节)，默认 100MB
-# MAX_BODY_SIZE=104857600
+# 最大请求体大小(字节)，默认 64KB
+# 服务只代理 GET 请求，无需放宽该值
+# MAX_BODY_SIZE=65536
 
 # 响应体大小上限(字节)，默认 10MB
 # 超过上限的上游响应会被中断，避免被无限流打爆内存
@@ -232,9 +247,12 @@ CACHE_MAX_AGE=300
 
 # 访问码，注意和 RSSHub 的 ACCESS_KEY 不是同一个。
 # 留空则不做限制
-# 公网部署建议设置，否则任何人都可以借用本服务访问节点池
+# 公网部署必须设置，否则任何人都可以借用本服务访问节点池
 # 启用后，请在 url 中提供 authKey 参数，或提供 authCode 参数。
 # authCode 的计算方式为 HMAC-SHA256(path, AUTH_KEY) 的十六进制字符串。
+# authCode 不会过期，泄露后请及时更换 AUTH_KEY。
+# 访问码会出现在请求 URL 中，请使用足够随机的值；服务日志不会记录查询串，
+# 但反向代理、浏览器历史与 CDN 仍可能记录完整 URL。
 AUTH_KEY=''
 
 # 运行模式，有三种模式，负载均衡、自动容灾、快速响应模式
@@ -243,7 +261,7 @@ AUTH_KEY=''
 # 在自动容灾模式下，由于重新请求需要时间，会增加整体的请求时间。
 # 快速响应：按权重随机选择多个 RSSHub 实例并发请求，并返回最快的成功响应。如果全部失败，则返回错误。
 # 快速响应模式下，会增加背后实例的负载。
-# 三种模式在非首页收到 HTML 响应时都会视为节点失败，不会透传给客户端。
+# 三种模式在非首页收到 HTML/XHTML/SVG 等可执行文档类型时都会视为节点失败，不会透传给客户端。
 # 默认为负载均衡模式
 # 可选值：loadbalance, failover, quickresponse
 MODE = 'loadbalance'

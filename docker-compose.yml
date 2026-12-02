@@ -12,6 +12,8 @@ services:
       NODE_ENV: production
       PORT: 3000
       TZ: "Asia/Shanghai"
+      # 公网部署必须设置访问码，否则任何人都可以借用本服务
+      # AUTH_KEY: '请替换为足够随机的访问码'
       RSSHUB_NODE_URLS: 'https://rsshub.rssforever.com, https://hub.slarker.me, https://rsshub.pseudoyu.com, https://rsshub.ktachibana.party, https://rsshub.woodland.cafe, https://rss.owo.nz, https://yangzhi.app, https://rsshub.henry.wang, https://rss.peachyjoy.top, https://rsshub.speednet.icu'
 
     volumes:
