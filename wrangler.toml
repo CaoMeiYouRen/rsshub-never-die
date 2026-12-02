@@ -12,8 +12,9 @@ head_sampling_rate = 1 # optional. default = 1.
 [vars]
 # 超时时间(ms)
 TIMEOUT = 60000
-# 最大请求体大小(字节)，默认 100MB
-MAX_BODY_SIZE = 104857600
+# 最大请求体大小(字节)，默认 64KB
+# 服务只代理 GET 请求，无需放宽该值
+MAX_BODY_SIZE = 65536
 # 缓存时间(秒)
 CACHE_MAX_AGE = 300
 # RSSHub 实例 的 URL 地址，，使用英文逗号分隔。
@@ -21,6 +22,7 @@ CACHE_MAX_AGE = 300
 RSSHUB_NODE_URLS = 'https://rsshub.rssforever.com,https://hub.slarker.me,https://rsshub.pseudoyu.com,https://rsshub.ktachibana.party,https://rss.peachyjoy.top,https://rsshub.umzzz.com,https://rsshub.isrss.com,https://rsshub.asailor.org,https://rsshub.cups.moe'
 # 访问码，注意和 RSSHub 的 ACCESS_KEY 不是同一个。
 # 留空则不做限制
+# 公网部署必须设置；建议使用 `wrangler secret put AUTH_KEY` 而不是写在本文件中
 AUTH_KEY = ''
 # 运行模式，有三种模式，负载均衡、自动容灾、快速响应模式
 # 负载均衡：负载均衡模式下，会随机选择一个 RSSHub 实例进行请求。但不管请求成功还是失败，都会返回给客户端。
