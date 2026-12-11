@@ -1,5 +1,12 @@
 # rsshub-never-die
 
+## [1.5.3](https://github.com/CaoMeiYouRen/rsshub-never-die/compare/v1.5.2...v1.5.3) (2026-12-11)
+
+
+### 🐛 Bug 修复
+
+* **deps:** 移除 pnpm overrides 中重复的 cross-spawn 键 ([1248d30](https://github.com/CaoMeiYouRen/rsshub-never-die/commit/1248d30))
+
 ## [1.5.2](https://github.com/CaoMeiYouRen/rsshub-never-die/compare/v1.5.1...v1.5.2) (2026-12-02)
 
 
