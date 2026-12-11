@@ -5,6 +5,18 @@ on:
   push:
     branches:
       - master
+    paths:
+      - "src/**"
+      - "public/**"
+      - "api/**"
+      - "scripts/**"
+      - "Dockerfile"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "tsup.config.ts"
+      - ".github/workflows/docker.yml"
 
 permissions:
   contents: read
@@ -32,9 +44,22 @@ jobs:
       - run: pnpm i --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run build
+
+  # amd64 / arm64 分别用原生 runner 构建并 push-by-digest，不用 QEMU 模拟，避免超时
   build:
+    name: Build ${{ matrix.arch }}
     needs: test # 等待 test 执行成功
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     permissions:
       packages: write
@@ -43,10 +68,58 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve image reference
+        id: image
+        # ghcr.io 要求仓库名小写
+        run: echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Extract Docker metadata
+        id: metadata
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          outputs: type=image,name=${{ steps.image.outputs.ref }},push-by-digest=true,name-canonical=true,push=true
+          # 禁止生成 SBOM / provenance 文件
+          provenance: false
+      - name: Export digest
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          echo "${{ steps.build.outputs.digest }}" > "$RUNNER_TEMP/digests/${{ matrix.arch }}.txt"
+      - name: Upload digest
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/${{ matrix.arch }}.txt
+          retention-days: 1
+          if-no-files-found: error
+
+  # 合并各架构的镜像 digest 为多架构 manifest list，再分发到 docker.io / ghcr.io / 阿里云
+  merge:
+    name: Merge manifest
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v4.8.0
         with:
@@ -66,7 +139,7 @@ jobs:
           password: ${{ secrets.ALIYUN_PASSWORD }}
       - name: Extract Docker metadata
         id: metadata
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@v6.2.0
         with:
           # 发布到 docker.io / ghcr.io / registry.cn-hangzhou.aliyuncs.com
           images: |
@@ -78,18 +151,59 @@ jobs:
             type=raw,value={{date 'YYYY-MM-DD' tz='Asia/Shanghai'}},enable=true
             type=sha,format=short,prefix=sha-,enable=true
           flavor: latest=false
-      - name: Build and push Docker images
-        uses: docker/build-push-action@v7
+      - name: Resolve image reference
+        id: image
+        # ghcr.io 要求仓库名小写
+        run: echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Download digests
+        uses: actions/download-artifact@v8.0.2
         with:
-          context: .
-          file: ./Dockerfile
-          # 不推送到 dockerhub
-          push: true
-          tags: ${{ steps.metadata.outputs.tags }}
-          labels: ${{ steps.metadata.outputs.labels }}
-          platforms: linux/amd64,linux/arm64
-          # 禁止生成 SBOM / provenance 文件
-          provenance: false
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+      - name: Create multi-arch manifests
+        env:
+          TAGS: ${{ steps.metadata.outputs.tags }}
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+        run: |
+          set -euo pipefail
+
+          sources=()
+          for file in "$RUNNER_TEMP"/digests/*.txt; do
+            sources+=("$IMAGE_REF@$(cat "$file")")
+          done
+          if [ "${#sources[@]}" -ne 2 ]; then
+            echo "期望 2 个架构的 digest，实际 ${#sources[@]} 个" >&2
+            exit 1
+          fi
+          echo "Sources: ${sources[*]}"
+
+          hub_tags=()
+          ghcr_tags=()
+          aliyun_tags=()
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            case "$tag" in
+              ghcr.io/*) ghcr_tags+=(-t "$tag") ;;
+              registry.cn-hangzhou.aliyuncs.com/*) aliyun_tags+=(-t "$tag") ;;
+              *) hub_tags+=(-t "$tag") ;;
+            esac
+          done <<< "$TAGS"
+
+          if [ "${#hub_tags[@]}" -eq 0 ] && [ "${#ghcr_tags[@]}" -eq 0 ] && [ "${#aliyun_tags[@]}" -eq 0 ]; then
+            echo "未解析出任何镜像标签" >&2
+            exit 1
+          fi
+
+          if [ "${#ghcr_tags[@]}" -gt 0 ]; then
+            docker buildx imagetools create "${ghcr_tags[@]}" "${sources[@]}"
+          fi
+          if [ "${#hub_tags[@]}" -gt 0 ]; then
+            docker buildx imagetools create "${hub_tags[@]}" "${sources[@]}"
+          fi
+          if [ "${#aliyun_tags[@]}" -gt 0 ]; then
+            docker buildx imagetools create "${aliyun_tags[@]}" "${sources[@]}"
+          fi
       - name: Docker Hub README & description sync
         # 该 Action 会接收 Registry 凭据，固定到 commit SHA（v1.0.6）避免可变 tag 被替换
         uses: meeDamian/sync-readme@82715041300710d9be7c726c9d6c683b70451087
