@@ -35,6 +35,7 @@ sessions
 /test
 *.assets
 #public
+coverage
 dist
 temp
 

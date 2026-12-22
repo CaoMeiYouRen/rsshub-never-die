@@ -34,7 +34,11 @@ app.get('*', async (c) => {
     const MAX_NODE_NUM = Math.max(parseInt(env(c).MAX_NODE_NUM) || 6, 1) // 最大节点数
     const path = c.req.path
     const query = c.req.query()
-    const { authKey, authCode, ...otherQuery } = query
+    const { authKey, authCode, ...restQuery } = query
+    // Hono 5 的 query() 值类型为 string | undefined，过滤后再交给 URLSearchParams
+    const otherQuery = Object.fromEntries(
+        Object.entries(restQuery).filter((entry): entry is [string, string] => entry[1] !== undefined),
+    )
     // 出站请求统一策略：超时中止、响应体上限、重定向校验
     const proxyOptions: ProxyFetchOptions = {
         signal: AbortSignal.timeout(parseInt(env(c).TIMEOUT) || 60000),
