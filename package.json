@@ -45,7 +45,7 @@
     "@types/debug": "^4.1.13",
     "@types/fs-extra": "^11.0.4",
     "@types/lodash-es": "^4.17.12",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vercel/nft": "^1.11.23",
     "@vitest/coverage-v8": "5.1.2",
     "commitizen": "^6.1.1",
