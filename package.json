@@ -61,7 +61,7 @@
     "semantic-release": "26.0.3",
     "semantic-release-cmyr-config": "^1.1.0",
     "tsup": "^9.0.0",
-    "tsx": "^4.23.1",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vercel": "^68.0.0",
     "vitest": "5.1.2",
