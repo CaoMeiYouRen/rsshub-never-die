@@ -114,8 +114,8 @@ importers:
         specifier: 26.0.3
         version: 26.0.3
       semantic-release-cmyr-config:
-        specifier: ^1.1.0
-        version: 1.1.0(semantic-release@26.0.3)
+        specifier: ^1.1.2
+        version: 1.1.2(semantic-release@26.0.3)
       tsup:
         specifier: ^9.0.0
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
@@ -2592,8 +2592,8 @@ packages:
     resolution: {integrity: sha512-yaKEMA+mPsJRqR4qGz6gO8ZrmZkImmxe84S005XhDuQT1Y8laa6eFM8rpV0KnFSXRwleXVHGFVLeW6EL3MT8FA==}
     engines: {node: '>=22'}
 
-  conventional-changelog-cmyr-config@3.1.2:
-    resolution: {integrity: sha512-9roTUAub9cFrBEK5KsKXlGabEIAC2BrhxRx0lq1r/f/CElob1KHI+MoZ41xKsuxLQbZqTWaPb7BiVX9C/PAVvQ==}
+  conventional-changelog-cmyr-config@3.1.3:
+    resolution: {integrity: sha512-C3EQtCqf8X5PrJhJyBzmCmfIbhD6I+3rO8p5Wj7I+UJuiTN181SxIduB9uiwvpCDua6CLwAFHRzhiiVfAFM3ag==}
     engines: {node: '>=18'}
 
   conventional-changelog-conventionalcommits@10.4.1:
@@ -4312,8 +4312,8 @@ packages:
     resolution: {integrity: sha512-2NPWZxRrsaf5Ka4k04caZ/BWehi+8tdunQ7X+hqdfNs3tVGcDixezqbMgC+MYu3DAnlzJyA9A6RO9p+SxlZoqQ==}
     hasBin: true
 
-  semantic-release-cmyr-config@1.1.0:
-    resolution: {integrity: sha512-8mfdHnYgXxspqjURYfLidg2SjerAI/bfZLcxW7tsSTrvgMuKLeVVoeqc7QTzorjKnkHSakxNnzm/3xjyVWqXug==}
+  semantic-release-cmyr-config@1.1.2:
+    resolution: {integrity: sha512-7lVbd7G7H7ISk4TnUYELSk3C0kS20BaiEwPtA9USZ/djLDBdZsoq9drgG+BNbOLYRMIDSHkgbaXbdaHTi6hBmQ==}
     engines: {node: ^22.22.2 || >=24.15}
     peerDependencies:
       semantic-release: '>=24'
@@ -7473,7 +7473,7 @@ snapshots:
     dependencies:
       '@conventional-changelog/template': 1.4.2
 
-  conventional-changelog-cmyr-config@3.1.2:
+  conventional-changelog-cmyr-config@3.1.3:
     dependencies:
       compare-func: 2.0.0
       debug: 4.4.3
@@ -9211,11 +9211,11 @@ snapshots:
       - utf-8-validate
     optional: true
 
-  semantic-release-cmyr-config@1.1.0(semantic-release@26.0.3):
+  semantic-release-cmyr-config@1.1.2(semantic-release@26.0.3):
     dependencies:
       '@semantic-release/changelog': 7.0.0(semantic-release@26.0.3)
       '@semantic-release/git': 11.0.1(semantic-release@26.0.3)
-      conventional-changelog-cmyr-config: 3.1.2
+      conventional-changelog-cmyr-config: 3.1.3
       semantic-release: 26.0.3
     transitivePeerDependencies:
       - supports-color
