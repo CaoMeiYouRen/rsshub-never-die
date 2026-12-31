@@ -65,7 +65,7 @@
     "typescript": "^6.0.3",
     "vercel": "^68.0.0",
     "vitest": "5.1.2",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.177.0"
   },
   "config": {
     "commitizen": {
